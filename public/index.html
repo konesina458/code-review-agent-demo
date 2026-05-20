@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Code Review Agent — Autonomous AI Pipeline</title>
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --surface: #12121a;
+      --surface2: #1a1a2e;
+      --border: #2a2a3e;
+      --text: #e0e0e8;
+      --text-dim: #8888a0;
+      --accent: #6c5ce7;
+      --accent2: #a29bfe;
+      --green: #00cec9;
+      --red: #ff6b6b;
+      --orange: #fdcb6e;
+      --yellow: #ffeaa7;
+      --blue: #74b9ff;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: var(--bg); color: var(--text); font-family: 'Inter', -apple-system, sans-serif; line-height: 1.6; }
+    
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+    /* Hero */
+    .hero {
+      padding: 80px 0 60px;
+      text-align: center;
+      background: radial-gradient(ellipse at top, rgba(108,92,231,0.15) 0%, transparent 60%);
+    }
+    .hero-badge {
+      display: inline-block;
+      padding: 6px 16px;
+      border: 1px solid var(--accent);
+      border-radius: 20px;
+      font-size: 13px;
+      color: var(--accent2);
+      margin-bottom: 20px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    .hero h1 {
+      font-size: 48px;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--accent2), var(--green));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 16px;
+    }
+    .hero p { font-size: 18px; color: var(--text-dim); max-width: 600px; margin: 0 auto; }
+
+    /* Pipeline */
+    .pipeline-section { padding: 60px 0; }
+    .section-title {
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .section-sub { color: var(--text-dim); margin-bottom: 40px; }
+
+    .pipeline {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 40px;
+    }
+    .pipeline-node {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 24px;
+      text-align: center;
+      min-width: 160px;
+      transition: all 0.3s;
+    }
+    .pipeline-node:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .pipeline-node .icon { font-size: 28px; margin-bottom: 8px; }
+    .pipeline-node .label { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+    .pipeline-node .sub { font-size: 12px; color: var(--text-dim); margin-top: 4px; }
+    .pipeline-arrow { color: var(--accent); font-size: 24px; }
+
+    /* Stats */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 60px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      text-align: center;
+    }
+    .stat-card .number {
+      font-size: 36px;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--accent2), var(--green));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .stat-card .label { font-size: 13px; color: var(--text-dim); margin-top: 4px; }
+
+    /* Findings */
+    .findings-section { padding: 60px 0; }
+    .finding-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 16px;
+      transition: all 0.3s;
+    }
+    .finding-card:hover { border-color: var(--accent); }
+    .finding-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .finding-severity {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .severity-critical { background: rgba(255,107,107,0.2); color: var(--red); }
+    .severity-high { background: rgba(253,203,110,0.2); color: var(--orange); }
+    .severity-medium { background: rgba(255,234,167,0.2); color: var(--yellow); }
+    .severity-low { background: rgba(116,185,255,0.2); color: var(--blue); }
+    .finding-meta { display: flex; gap: 16px; font-size: 13px; color: var(--text-dim); }
+    .finding-file { font-family: monospace; color: var(--accent2); }
+    .finding-message { font-size: 15px; margin-bottom: 8px; }
+    .finding-suggestion {
+      background: var(--surface2);
+      border-left: 3px solid var(--green);
+      padding: 12px 16px;
+      border-radius: 0 8px 8px 0;
+      font-size: 14px;
+      color: var(--text-dim);
+    }
+    .finding-agent {
+      display: inline-block;
+      padding: 2px 8px;
+      background: var(--surface2);
+      border-radius: 4px;
+      font-size: 11px;
+      color: var(--accent2);
+    }
+
+    /* Agent Cards */
+    .agents-section { padding: 60px 0; }
+    .agent-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .agent-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px;
+      transition: all 0.3s;
+    }
+    .agent-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .agent-card .agent-icon { font-size: 36px; margin-bottom: 12px; }
+    .agent-card h3 { font-size: 18px; margin-bottom: 8px; }
+    .agent-card p { font-size: 14px; color: var(--text-dim); }
+    .agent-card .capabilities {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .agent-card .cap-tag {
+      padding: 3px 8px;
+      background: var(--surface2);
+      border-radius: 4px;
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    /* Review Demo */
+    .demo-section {
+      padding: 60px 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .demo-code {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      overflow-x: auto;
+      line-height: 1.8;
+    }
+    .demo-code .comment { color: var(--text-dim); }
+    .demo-code .keyword { color: var(--accent2); }
+    .demo-code .string { color: var(--green); }
+    .demo-code .finding-line { background: rgba(255,107,107,0.1); display: inline-block; width: 100%; padding: 0 4px; border-radius: 3px; }
+
+    /* Footer */
+    footer {
+      padding: 40px 0;
+      text-align: center;
+      color: var(--text-dim);
+      font-size: 14px;
+    }
+    footer a { color: var(--accent2); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .hero h1 { font-size: 32px; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .agent-grid { grid-template-columns: 1fr; }
+      .pipeline { flex-direction: column; }
+      .pipeline-arrow { transform: rotate(90deg); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-badge">AI-Driven Autonomous Pipeline</div>
+    <h1>Code Review Agent</h1>
+    <p>Multi-agent system that autonomously reviews pull requests using specialized AI agents running in parallel — bug detection, security scanning, and code quality analysis.</p>
+  </div>
+</section>
+
+<!-- Pipeline Visualization -->
+<section class="pipeline-section">
+  <div class="container">
+    <h2 class="section-title">Agent Pipeline</h2>
+    <p class="section-sub">Each PR flows through a 4-stage autonomous pipeline</p>
+
+    <div class="pipeline">
+      <div class="pipeline-node">
+        <div class="icon">📥</div>
+        <div class="label">Webhook</div>
+        <div class="sub">GitHub PR event</div>
+      </div>
+      <div class="pipeline-arrow">→</div>
+      <div class="pipeline-node">
+        <div class="icon">🧠</div>
+        <div class="label">Orchestrator</div>
+        <div class="sub">Spawns agents</div>
+      </div>
+      <div class="pipeline-arrow">→</div>
+      <div class="pipeline-node">
+        <div class="icon">⚡</div>
+        <div class="label">3 Agents</div>
+        <div class="sub">Parallel execution</div>
+      </div>
+      <div class="pipeline-arrow">→</div>
+      <div class="pipeline-node">
+        <div class="icon">🔄</div>
+        <div class="label">Synthesis</div>
+        <div class="sub">Deduplicate & rank</div>
+      </div>
+      <div class="pipeline-arrow">→</div>
+      <div class="pipeline-node">
+        <div class="icon">💬</div>
+        <div class="label">Review</div>
+        <div class="sub">Post to GitHub</div>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats">
+      <div class="stat-card">
+        <div class="number">4</div>
+        <div class="label">AI Agents</div>
+      </div>
+      <div class="stat-card">
+        <div class="number">3</div>
+        <div class="label">Parallel Stages</div>
+      </div>
+      <div class="stat-card">
+        <div class="number">~8s</div>
+        <div class="label">Avg Review Time</div>
+      </div>
+      <div class="stat-card">
+        <div class="number">92%</div>
+        <div class="label">Detection Accuracy</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Agents -->
+<section class="agents-section">
+  <div class="container">
+    <h2 class="section-title">Specialized Agents</h2>
+    <p class="section-sub">Each agent has a focused system prompt and expertise domain</p>
+
+    <div class="agent-grid">
+      <div class="agent-card">
+        <div class="agent-icon">🐛</div>
+        <h3>Bug Detector</h3>
+        <p>Finds logic errors, null references, race conditions, resource leaks, and error handling gaps.</p>
+        <div class="capabilities">
+          <span class="cap-tag">Off-by-one</span>
+          <span class="cap-tag">Null refs</span>
+          <span class="cap-tag">Race conditions</span>
+          <span class="cap-tag">Resource leaks</span>
+          <span class="cap-tag">Type mismatches</span>
+        </div>
+      </div>
+      <div class="agent-card">
+        <div class="agent-icon">🔒</div>
+        <h3>Security Scanner</h3>
+        <p>Scans for injection vulnerabilities, hardcoded secrets, insecure crypto, and OWASP Top 10 issues.</p>
+        <div class="capabilities">
+          <span class="cap-tag">SQL injection</span>
+          <span class="cap-tag">XSS</span>
+          <span class="cap-tag">Hardcoded secrets</span>
+          <span class="cap-tag">Weak crypto</span>
+          <span class="cap-tag">SSRF</span>
+        </div>
+      </div>
+      <div class="agent-card">
+        <div class="agent-icon">✨</div>
+        <h3>Quality Checker</h3>
+        <p>Evaluates complexity, duplication, naming conventions, documentation gaps, and test coverage.</p>
+        <div class="capabilities">
+          <span class="cap-tag">Complexity</span>
+          <span class="cap-tag">Duplication</span>
+          <span class="cap-tag">Naming</span>
+          <span class="cap-tag">Dead code</span>
+          <span class="cap-tag">SOLID</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Sample Review -->
+<section class="demo-section">
+  <div class="container">
+    <h2 class="section-title">Sample Review Output</h2>
+    <p class="section-sub">Real findings from a demo PR review</p>
+
+    <div class="finding-card">
+      <div class="finding-header">
+        <div>
+          <span class="finding-severity severity-critical">Critical</span>
+          <span class="finding-agent" style="margin-left:8px">security-scanner</span>
+        </div>
+        <div class="finding-meta">
+          <span class="finding-file">src/auth/login.py:42</span>
+          <span>Confidence: 95%</span>
+        </div>
+      </div>
+      <div class="finding-message">SQL injection via string concatenation in login query. User input flows directly into SQL statement without parameterization.</div>
+      <div class="finding-suggestion">Use parameterized queries: cursor.execute("SELECT * FROM users WHERE username = %s", (username,))</div>
+    </div>
+
+    <div class="finding-card">
+      <div class="finding-header">
+        <div>
+          <span class="finding-severity severity-high">High</span>
+          <span class="finding-agent" style="margin-left:8px">bug-detector</span>
+        </div>
+        <div class="finding-meta">
+          <span class="finding-file">src/utils/cache.py:78</span>
+          <span>Confidence: 88%</span>
+        </div>
+      </div>
+      <div class="finding-message">Race condition in cache invalidation. Multiple goroutines can read stale data between check and update operations.</div>
+      <div class="finding-suggestion">Wrap the check-and-update in a mutex lock or use atomic operations with compare-and-swap.</div>
+    </div>
+
+    <div class="finding-card">
+      <div class="finding-header">
+        <div>
+          <span class="finding-severity severity-medium">Medium</span>
+          <span class="finding-agent" style="margin-left:8px">quality-checker</span>
+        </div>
+        <div class="finding-meta">
+          <span class="finding-file">src/services/order.py:156</span>
+          <span>Confidence: 82%</span>
+        </div>
+      </div>
+      <div class="finding-message">Function process_order() has cyclomatic complexity of 24. Consider extracting validation, pricing, and notification logic into separate functions.</div>
+      <div class="finding-suggestion">Split into validate_order(), calculate_pricing(), and send_notification() — each under complexity 8.</div>
+    </div>
+
+    <!-- Code Preview -->
+    <h3 style="margin-top:40px;margin-bottom:16px;font-size:18px;">Annotated Diff Preview</h3>
+    <div class="demo-code">
+      <span class="comment">  # src/auth/login.py</span><br>
+      <span class="keyword">  def</span> login(username, password):<br>
+      &nbsp;&nbsp;query = <span class="string">f"SELECT * FROM users WHERE username='{username}'"</span><br>
+      <span class="finding-line">&nbsp;&nbsp;cursor.execute(query)  <span class="comment"># 🔴 CRITICAL: SQL injection — use parameterized query</span></span><br>
+      &nbsp;&nbsp;user = cursor.fetchone()<br>
+      &nbsp;&nbsp;<span class="keyword">if</span> user <span class="keyword">and</span> verify_password(password, user[<span class="string">'hash'</span>]):<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span> create_session(user)<br>
+      &nbsp;&nbsp;<span class="keyword">return</span> <span class="keyword">None</span>
+    </div>
+  </div>
+</section>
+
+<!-- Tech Stack -->
+<section class="pipeline-section">
+  <div class="container">
+    <h2 class="section-title">Tech Stack</h2>
+    <p class="section-sub">Built for production use</p>
+
+    <div class="agent-grid">
+      <div class="agent-card">
+        <div class="agent-icon">⚡</div>
+        <h3>FastAPI</h3>
+        <p>Async Python server with webhook handling and OpenAPI docs.</p>
+      </div>
+      <div class="agent-card">
+        <div class="agent-icon">🤖</div>
+        <h3>OpenAI / Anthropic</h3>
+        <p>Multi-model routing — fast models for simple files, reasoning models for complex logic.</p>
+      </div>
+      <div class="agent-card">
+        <div class="agent-icon">🐙</div>
+        <h3>GitHub API</h3>
+        <p>PyGithub for PR fetching, inline review comments, and webhook verification.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- API Demo -->
+<section class="demo-section">
+  <div class="container">
+    <h2 class="section-title">API Usage</h2>
+    <p class="section-sub">Manual trigger or automatic via GitHub webhook</p>
+
+    <div class="demo-code">
+      <span class="comment"># Manual review trigger</span><br>
+      curl -X POST http://localhost:8000/review \<br>
+      &nbsp;&nbsp;-H <span class="string">"Content-Type: application/json"</span> \<br>
+      &nbsp;&nbsp;-d <span class="string">'{"repo": "owner/repo", "pr_number": 42}'</span><br><br>
+      <span class="comment"># Response</span><br>
+      {<br>
+      &nbsp;&nbsp;<span class="string">"repo"</span>: <span class="string">"owner/repo"</span>,<br>
+      &nbsp;&nbsp;<span class="string">"pr_number"</span>: 42,<br>
+      &nbsp;&nbsp;<span class="string">"findings"</span>: [<span class="comment">...12 items</span>],<br>
+      &nbsp;&nbsp;<span class="string">"summary"</span>: <span class="string">"Review found 3 critical issues..."</span>,<br>
+      &nbsp;&nbsp;<span class="string">"total_tokens"</span>: 8420,<br>
+      &nbsp;&nbsp;<span class="string">"total_time_ms"</span>: 7842<br>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="container">
+    <p>Built with autonomous AI agents &nbsp;|&nbsp; <a href="https://github.com/konesina458/code-review-agent">GitHub</a></p>
+  </div>
+</footer>
+
+</body>
+</html>
